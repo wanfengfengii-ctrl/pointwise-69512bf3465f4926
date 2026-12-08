@@ -1,4 +1,5 @@
 from .cursor import Cursor
+from .placement import choose_span
 
 MAX_CURSORS = 2
 
@@ -37,3 +38,6 @@ class ReviewDesk:
 
     def discard(self):
         self._pending = None
+
+    def reserve(self, pages, head):
+        return choose_span(pages, head, self.cursors())

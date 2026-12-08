@@ -13,4 +13,4 @@ def inspect(arena, extent):
         raise ValueError('bad frame length or checksum')
     extremes = Extremes()
     extremes.add(signed_counts(frame[HEADER.size:payload_end(count)]))
-    return Original(extent, extremes.receipt(block_id))
+    return Original.from_extent(extent, extremes.receipt(block_id))

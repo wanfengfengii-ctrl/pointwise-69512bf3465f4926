@@ -15,3 +15,14 @@ class Arena:
 
     def read(self, start, length):
         return bytes(self.window(start, length))
+
+    def move(self, source, target, length):
+        """Copy ``length`` bytes preserving order, without an outside buffer.
+
+        A single slice assignment copies like ``memmove``: the buffer itself
+        is used as the working storage, overlapping source and destination
+        included, so no staging copy is made outside the device.
+        """
+        if source == target:
+            return
+        self.window(target, length)[:] = self.window(source, length)

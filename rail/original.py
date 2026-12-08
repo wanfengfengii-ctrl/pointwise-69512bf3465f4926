@@ -1,21 +1,23 @@
 from dataclasses import dataclass
 
-from .extent import Extent, PAGE
 from .measurement import Receipt
 from .wire_header import HEADER
-from .wire_length import payload_end
 
 
-@dataclass(frozen=True)
+@dataclass
 class Original:
-    extent: Extent
+    """Accepted wire payload and the measurement taken when it was received.
+
+    ``base`` is the absolute arena offset of the first sample byte and
+    ``length`` the number of sample bytes.  The header, the padding and the
+    checksum are outside this range: once a receipt exists only the samples
+    still have to be kept for an open review.
+    """
+
+    base: int
+    length: int
     receipt: Receipt
 
-    @property
-    def length(self):
-        return payload_end(self.receipt.sample_count) - HEADER.size
-
-    def portion(self, consumed, limit):
-        first = self.extent.start + HEADER.size + consumed
-        length = min(limit, self.length - consumed, PAGE - first % PAGE)
-        return first, length
+    @classmethod
+    def from_extent(cls, extent, receipt):
+        return cls(extent.start + HEADER.size, receipt.sample_count * 2, receipt)

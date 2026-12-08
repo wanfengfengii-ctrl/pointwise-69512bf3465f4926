@@ -1,7 +1,6 @@
+from .extent import PAGES, check_count
 from .decode import inspect
 from .device import DeviceWrite
-from .extent import Extent, PAGES, check_count
-from .placement import first_fit
 
 
 class Receiver:
@@ -15,13 +14,9 @@ class Receiver:
         check_count(pages)
         if self._write is not None or self._review.pending is not None:
             return False
-        occupied = self._review.occupied()
-        if len(occupied) + pages > PAGES:
-            return False
-        extent = first_fit(pages, self._head, occupied)
+        extent = self._review.reserve(pages, self._head)
         if extent is None:
-            start = self._head if self._head + pages <= PAGES else 0
-            extent = Extent(start, pages)
+            return False
         self._write = DeviceWrite(self._arena, extent)
         self._head = (extent.first + extent.count) % PAGES
         return True
